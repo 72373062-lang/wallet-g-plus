@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net default catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Path level validation functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Verify current user matches path authority parameter
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // schema-level validation validators
+    function isValidUserProfile(data) {
+      return data.email is string && data.email.size() <= 256
+        && data.fullName is string && data.fullName.size() <= 100
+        && data.level is number && data.level >= 1
+        && data.xp is number && data.xp >= 0
+        && data.avatarUrl is string && data.avatarUrl.size() <= 500;
+    }
+
+    function isValidTransaction(data) {
+      return data.amount is number && data.amount > 0 && data.amount <= 1000000
+        && data.category is string && data.category.size() <= 100
+        && data.description is string && data.description.size() <= 256
+        && data.date is string && data.date.size() <= 50
+        && data.type is string && (data.type == 'income' || data.type == 'expense' || data.type == 'transfer')
+        && data.account is string && data.account.size() <= 100;
+    }
+
+    function isValidAccount(data) {
+      return data.name is string && data.name.size() <= 100
+        && data.type is string && (data.type == 'physical' || data.type == 'digital' || data.type == 'Físico / Débito' || data.type == 'Físico / Crédito' || data.type == 'Digital / Débito' || data.type == 'Digital / Crédito')
+        && data.balance is number && data.balance >= 0 && data.balance <= 1000000000
+        && data.currency is string && data.currency.size() <= 60
+        && data.detail is string && data.detail.size() <= 300
+        && data.changePercent is number && data.changePercent >= 0 && data.changePercent <= 100
+        && data.isUp is bool;
+    }
+
+    function isValidSavingsGoal(data) {
+      return data.name is string && data.name.size() <= 100
+        && data.fundName is string && data.fundName.size() <= 100
+        && data.current is number && data.current >= 0 && data.current <= 1000000000
+        && data.target is number && data.target > 0 && data.target <= 1000000000
+        && data.status is string && (data.status == 'active' || data.status == 'near-goal');
+    }
+
+    // Matching User scope details
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().keys().hasAll(['email', 'fullName', 'level', 'xp', 'avatarUrl']);
+      allow update: if isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().email == existing().email;
+      allow delete: if false; 
+
+      // Deep nesting under users resources to avoid global access leak vulnerabilities
+      match /transactions/{transactionId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming())
+          && incoming().keys().hasAll(['amount', 'category', 'description', 'date', 'type', 'account', 'id']);
+        allow update: if false; // Real historical registers are immutable ledger lines
+        allow delete: if isOwner(userId);
+      }
+
+      match /accounts/{accountId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(accountId)
+          && isValidAccount(incoming())
+          && incoming().keys().hasAll(['name', 'type', 'balance', 'currency', 'detail', 'changePercent', 'isUp', 'id']);
+        allow update: if isOwner(userId)
+          && isValidAccount(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'changePercent', 'isUp', 'name', 'type', 'currency', 'detail']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /savingsGoals/{goalId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(goalId)
+          && isValidSavingsGoal(incoming())
+          && incoming().keys().hasAll(['name', 'fundName', 'current', 'target', 'status', 'id']);
+        allow update: if isOwner(userId)
+          && isValidSavingsGoal(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['current', 'target', 'status']);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

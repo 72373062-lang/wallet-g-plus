@@ -1,0 +1,6 @@
+{
+  "name": "Wallet G+",
+  "description": "Mystical Wealth Management with high-end gothic cyberpunk designs, Savings Guild with V-Cat, dynamic ledger, accounts, and interactive goals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

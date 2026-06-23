@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wallet G+ | Riqueza Mística</title>
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0B0B0C" />
+    <link rel="apple-touch-icon" href="/icon.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <!-- Sora & Inter fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Custom animations and styles for premium look -->
+    <style>
+      /* Ensure scrollbar matches gothic theme */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0B0B0C;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2a2a2c;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #bd93f9;
+      }
+    </style>
+  </head>
+  <body class="bg-[#0B0B0C] text-[#e5e1e4] antialiased selection:bg-[#bd93f9]/30 font-sans">
+    <div id="root"></div>
+    <script>
+      try {
+        const desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+        if (desc && desc.get && !desc.set) {
+          Object.defineProperty(window, 'fetch', {
+            get: desc.get,
+            set: function(val) { console.warn('Ignorando intento de sobrescribir fetch'); },
+            configurable: true,
+            enumerable: true
+          });
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", sans-serif;
+
+  --color-primary-light: #d7baff;
+  --color-primary: #bd93f9;
+  --color-secondary: #3eec6f;
+  --color-tertiary: #75d4e8;
+  --color-[#00cf57]: #00cf57;
+  
+  --color-[#0B0B0C]: #0B0B0C;
+  --color-[#131315]: #131315;
+  --color-[#1A1A1E]: #1A1A1E;
+  --color-[#201f21]: #201f21;
+  --color-[#2a2a2c]: #2a2a2c;
+  --color-[#353437]: #353437;
+  
+  --color-surface-dim: #131315;
+  --color-outline-variant: #4a4451;
+  --color-text-primary: #e5e1e4;
+  --color-text-secondary: #968e9c;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.02); opacity: 0.8; }
+  100% { transform: scale(0.95); opacity: 0.5; }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(26, 26, 30, 0.85) 0%, rgba(19, 19, 21, 0.95) 100%);
+  border: 1px solid rgba(189, 147, 249, 0.12);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+.glow-active {
+  box-shadow: 0 0 20px rgba(189, 147, 249, 0.2);
+  border-color: rgba(189, 147, 249, 0.4);
+}
+
+.glow-hover:hover {
+  box-shadow: 0 0 25px rgba(189, 147, 249, 0.25);
+  border-color: rgba(189, 147, 249, 0.4);
+}

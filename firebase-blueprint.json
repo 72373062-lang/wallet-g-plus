@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with level, xp and coven configuration.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the user"
+        },
+        "covenName": {
+          "type": "string",
+          "description": "Name of the coven or clan"
+        },
+        "level": {
+          "type": "integer",
+          "description": "V-Cat familiarity level"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Familiarity experience points"
+        },
+        "feedCount": {
+          "type": "integer",
+          "description": "Total times V-Cat has been fed"
+        }
+      },
+      "required": ["email", "covenName", "level", "xp", "feedCount"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Mystical wealth flow representing income or expenses.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Amount in GP coins"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category spell type or guild"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the ritual"
+        },
+        "date": {
+          "type": "string",
+          "description": "Faux human timestamp"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense", "transfer"],
+          "description": "Transaction energetic flow type"
+        },
+        "account": {
+          "type": "string",
+          "description": "Parent vault name"
+        }
+      },
+      "required": ["amount", "category", "description", "date", "type", "account"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Traditional or digital crypto financial vault.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the vault"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["physical", "digital"],
+          "description": "Whether the container is tangible or digital shadow"
+        },
+        "balance": {
+          "type": "number",
+          "description": "Current balance value"
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency token used"
+        },
+        "detail": {
+          "type": "string",
+          "description": "Masked address or identity string"
+        },
+        "changePercent": {
+          "type": "number",
+          "description": "Spectral interest change rate percentage"
+        },
+        "isUp": {
+          "type": "boolean",
+          "description": "Interest movement direction"
+        }
+      },
+      "required": ["name", "type", "balance", "currency", "detail", "changePercent", "isUp"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Target container for active spell/goal accumulation.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of target"
+        },
+        "fundName": {
+          "type": "string",
+          "description": "Category folder name of accumulation"
+        },
+        "current": {
+          "type": "number",
+          "description": "Current accumulated GP / USD"
+        },
+        "target": {
+          "type": "number",
+          "description": "Target required GP / USD"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "near-goal"],
+          "description": "Current accumulation state status"
+        }
+      },
+      "required": ["name", "fundName", "current", "target", "status"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "The user's central profile document storing gamification progress and identity attributes."
+    },
+    "users/{userId}/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Historical transactional registers tracking inbound and outbound GP."
+    },
+    "users/{userId}/accounts/{accountId}": {
+      "schema": "Account",
+      "description": "Active financial vaults (crypto assets and traditional balances)."
+    },
+    "users/{userId}/savingsGoals/{goalId}": {
+      "schema": "SavingsGoal",
+      "description": "Active savings objectives and goal progress meters."
+    }
+  }
+}
